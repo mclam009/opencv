@@ -216,6 +216,12 @@ if(HAVE_OPENMP AND DEFINED OpenMP_CXX_LIBRARIES AND OpenMP_CXX_LIBRARIES)
   ocv_target_link_libraries(${the_module} LINK_PRIVATE "${OpenMP_CXX_LIBRARIES}")
 endif()
 
+if(HAVE_OPENMP)
+  # parallel_openmp.cpp and the backend registry test HAVE_OPENMP. Only the ocv.3rdparty.openmp target defines it, and
+  # core never links that target (it links tbb, whose HAVE_TBB is in cvconfig.h), so the OPENMP backend was never built
+  ocv_target_compile_definitions(${the_module} PRIVATE "-DHAVE_OPENMP")
+endif()
+
 set(test_libs "")
 if(HAVE_CUDA AND ENABLE_CUDA_FIRST_CLASS_LANGUAGE)
   list(APPEND test_libs CUDA::cudart${CUDA_LIB_EXT})
