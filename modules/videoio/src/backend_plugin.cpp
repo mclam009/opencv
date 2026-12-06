@@ -18,6 +18,8 @@
 //==================================================================================================
 // Dynamic backend implementation
 
+#include <iterator>
+
 #include "opencv2/core/utils/plugin_loader.private.hpp"
 
 
