@@ -315,10 +315,13 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"
     "$<$<COMPILE_LANGUAGE:CXX>:-include>"
     "$<$<COMPILE_LANGUAGE:CXX>:cstring>"
   )
-  # MLAS .S files lack .note.GNU-stack; tell the assembler the stack is non-exec.
-  target_compile_options(opencv_dnn_mlas PRIVATE
-    "$<$<COMPILE_LANGUAGE:ASM>:-Wa,--noexecstack>"
-  )
+  # MLAS .S files lack .note.GNU-stack; tell the assembler the stack is non-exec. (ELF only: Apple's assembler, which
+  # GCC calls on macOS, does not know the option.)
+  if(NOT APPLE)
+    target_compile_options(opencv_dnn_mlas PRIVATE
+      "$<$<COMPILE_LANGUAGE:ASM>:-Wa,--noexecstack>"
+    )
+  endif()
 endif()
 # platform.cpp's MlasInitAMX() calls syscall() but only includes <sys/syscall.h>,
 # not <unistd.h> where glibc declares it. It's compiled on both x86 and x86_64
