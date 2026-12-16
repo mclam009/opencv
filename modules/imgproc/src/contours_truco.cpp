@@ -534,7 +534,10 @@ void findTRUContoursImpl(cv::Mat& padded,
                            int minSize,int contApprox)
 {
     //   Load Balancing Logic
-    const int nstripes = cv::getNumThreads();
+    // One strip: the strips of different threads mark the pixels of the contours that cross their shared rows
+    // concurrently, so with several the contours found depend on thread timing (an extra contour now and then).
+    // The approximation below stays parallel.
+    const int nstripes = 1;
     std::vector<cv::Range> balancedRanges;
     if (nstripes > 1) {
         int rowsPerStripe = (padded.rows - 2) / nstripes;
